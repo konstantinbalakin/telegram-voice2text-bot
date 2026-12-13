@@ -9,7 +9,7 @@ from typing import Optional
 
 import httpx
 
-from src.config import settings
+from src.config import OPENAI_LANGUAGE_LIST_MODELS, settings
 from src.transcription.models import TranscriptionContext, TranscriptionResult
 from src.transcription.providers.base import TranscriptionProvider
 
@@ -18,6 +18,14 @@ logger = logging.getLogger(__name__)
 # OpenAI API limits
 OPENAI_MAX_FILE_SIZE_MB = 25
 OPENAI_CONTEXT_WINDOW_CHARS = 224
+
+
+def _language_field(model: str, language: Optional[str]) -> dict[str, str]:
+    """Language hint as form data: `languages[]` for gpt-transcribe, `language` otherwise."""
+    if not language:
+        return {}
+    key = "languages[]" if model in OPENAI_LANGUAGE_LIST_MODELS else "language"
+    return {key: language}
 
 
 class OpenAIProvider(TranscriptionProvider):
@@ -35,7 +43,7 @@ class OpenAIProvider(TranscriptionProvider):
 
         Args:
             api_key: OpenAI API key
-            model: Model name (default: whisper-1)
+            model: Model name (default: settings.openai_model)
             timeout: Request timeout in seconds
             max_retries: Maximum number of retry attempts
         """
@@ -61,11 +69,12 @@ class OpenAIProvider(TranscriptionProvider):
         """
         Get preferred audio format based on model.
 
-        New models (gpt-4o-transcribe, gpt-4o-mini-transcribe) require MP3/WAV.
+        Models from OPENAI_FORMAT_REQUIREMENTS (gpt-transcribe, gpt-4o-transcribe,
+        gpt-4o-mini-transcribe) require MP3/WAV.
         Legacy model (whisper-1) supports OGA natively.
 
         Returns:
-            Preferred format ('mp3' or 'wav') for new models, None for whisper-1
+            Preferred format ('mp3' or 'wav') for such models, None for whisper-1
         """
         from src.config import OPENAI_FORMAT_REQUIREMENTS, settings
 
@@ -156,10 +165,8 @@ class OpenAIProvider(TranscriptionProvider):
                     files = {"file": (audio_path.name, audio_file, mime_type)}
                     data = {
                         "model": self.model,
+                        **_language_field(self.model, context.language),
                     }
-
-                    if context.language:
-                        data["language"] = context.language
 
                     # Make API request
                     response = await self._client.post(
@@ -649,10 +656,7 @@ class OpenAIProvider(TranscriptionProvider):
 
             with open(audio_path, "rb") as audio_file:
                 files = {"file": (audio_path.name, audio_file, mime_type)}
-                data = {"model": model}
-
-                if context.language:
-                    data["language"] = context.language
+                data = {"model": model, **_language_field(model, context.language)}
 
                 if prompt:
                     data["prompt"] = prompt
@@ -711,10 +715,7 @@ class OpenAIProvider(TranscriptionProvider):
                 # Prepare request
                 with open(audio_path, "rb") as audio_file:
                     files = {"file": (audio_path.name, audio_file, mime_type)}
-                    data = {"model": self.model}
-
-                    if context.language:
-                        data["language"] = context.language
+                    data = {"model": self.model, **_language_field(self.model, context.language)}
 
                     # Make API request
                     response = await self._client.post(

@@ -18,13 +18,14 @@ This guide helps you estimate and optimize costs.
 
 | Model | Cost per Minute | Speed | Quality | Use Case |
 |-------|----------------|-------|---------|----------|
-| whisper-1 | $0.006 | Normal | Excellent | Production ⭐ |
-| gpt-4o-transcribe | $0.012 | Fast | Better | Premium |
-| gpt-4o-mini-transcribe | $0.012 | Faster | Good | Quick transcription |
+| gpt-transcribe | $0.0045 | Fast | Better | Production ⭐ |
+| whisper-1 | $0.006 | Normal | Excellent | Deprecated (shutdown 2027-02-26) |
+| gpt-4o-transcribe | $0.012 | Fast | Better | Deprecated (shutdown 2027-02-26) |
+| gpt-4o-mini-transcribe | $0.012 | Faster | Good | Deprecated (shutdown 2027-02-26) |
 
 **Recommendations:**
-- **whisper-1**: Best value, excellent quality, production default
-- **gpt-4o models**: 2x cost, slightly better quality - use if budget allows
+- **gpt-transcribe**: Production default, official replacement for the deprecated models
+- **whisper-1, gpt-4o models**: Deprecated, shut down on 2027-02-26
 
 ### DeepSeek V3 LLM
 
@@ -347,7 +348,7 @@ Above this threshold, API may be more cost-effective than server upgrades!
 ```env
 # Use API for quality and features
 WHISPER_PROVIDERS=["openai"]
-OPENAI_MODEL=whisper-1  # Best value
+OPENAI_MODEL=gpt-transcribe  # $0.0045/min
 
 # Enable core features only
 ENABLE_STRUCTURED_MODE=true
@@ -367,9 +368,6 @@ MAX_QUEUE_SIZE=10
 # Monitor usage and adjust limits
 MAX_VOICE_DURATION_SECONDS=120  # Keep limit
 STRUCTURE_DRAFT_THRESHOLD=20  # Save on long audio
-
-# Consider premium models if quality matters
-OPENAI_MODEL=gpt-4o-transcribe  # 2x cost, better quality
 ```
 
 **Expected cost:** $20-100/month

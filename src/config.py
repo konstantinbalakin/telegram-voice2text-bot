@@ -83,11 +83,11 @@ class Settings(BaseSettings):
 
     # OpenAI API Configuration
     openai_api_key: str | None = Field(default=None, description="OpenAI API key")
-    openai_model: str = Field(default="gpt-4o-transcribe", description="OpenAI model name")
+    openai_model: str = Field(default="gpt-transcribe", description="OpenAI model name")
     openai_timeout: int = Field(default=90, description="OpenAI API timeout in seconds")
     openai_4o_transcribe_preferred_format: str = Field(
         default="mp3",
-        description="Preferred audio format for OpenAI gpt-4o-* models (mp3, wav)",
+        description="Preferred audio format for OpenAI models that reject OGA (mp3, wav)",
     )
 
     # OpenAI Long Audio Handling
@@ -251,7 +251,7 @@ class Settings(BaseSettings):
         default="openai", description="Provider for quality transcription"
     )
     hybrid_quality_model: str = Field(
-        default="gpt-4o-transcribe", description="Model for quality transcription"
+        default="gpt-transcribe", description="Model for quality transcription"
     )
 
     # Structure Strategy Configuration (WHISPER_ROUTING_STRATEGY=structure)
@@ -260,7 +260,7 @@ class Settings(BaseSettings):
         description="Provider for structure strategy (openai, faster-whisper)",
     )
     structure_model: str = Field(
-        default="gpt-4o-transcribe", description="Model for structure strategy transcription"
+        default="gpt-transcribe", description="Model for structure strategy transcription"
     )
     structure_draft_threshold: int = Field(
         default=20,
@@ -370,11 +370,18 @@ class Settings(BaseSettings):
 
 # OpenAI model format compatibility mapping
 # Maps model names to required formats (None means supports all formats including OGA)
+# whisper-1 and gpt-4o-*-transcribe are deprecated: shutdown 2027-02-26, use gpt-transcribe
+# https://developers.openai.com/api/docs/deprecations
 OPENAI_FORMAT_REQUIREMENTS: dict[str, list[str] | None] = {
+    "gpt-transcribe": ["mp3", "wav"],  # API rejects .oga files ("Unsupported file format oga")
     "gpt-4o-transcribe": ["mp3", "wav"],  # New models require conversion from OGA
     "gpt-4o-mini-transcribe": ["mp3", "wav"],  # New models require conversion from OGA
     "whisper-1": None,  # Legacy model supports OGA natively
 }
+
+# Models that take the language hint as `languages[]` instead of the singular `language` field
+# https://developers.openai.com/api/docs/guides/speech-to-text
+OPENAI_LANGUAGE_LIST_MODELS: frozenset[str] = frozenset({"gpt-transcribe"})
 
 # Supported MIME types for document/video processing
 SUPPORTED_AUDIO_MIMES: set[str] = {

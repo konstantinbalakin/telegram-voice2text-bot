@@ -194,7 +194,7 @@ sudo apt-get update && sudo apt-get install -y ffmpeg
 ffmpeg -version
 ```
 
-**Note**: Without ffmpeg, the bot cannot convert audio formats. Models gpt-4o-transcribe and gpt-4o-mini-transcribe require MP3/WAV and will fail on Telegram's .oga files without ffmpeg.
+**Note**: Without ffmpeg, the bot cannot convert audio formats. Models gpt-transcribe, gpt-4o-transcribe and gpt-4o-mini-transcribe require MP3/WAV and will fail on Telegram's .oga files without ffmpeg.
 
 ### Docker installation fails
 

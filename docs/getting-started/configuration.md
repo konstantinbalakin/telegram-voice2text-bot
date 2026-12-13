@@ -47,7 +47,7 @@ TELEGRAM_BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyz
 OPENAI_API_KEY=sk-proj-...your_key_here
 ```
 
-**Cost**: ~$0.006-0.012 per minute of audio
+**Cost**: ~$0.0045 per minute of audio (gpt-transcribe)
 
 **How to get:**
 1. Sign up at https://platform.openai.com
@@ -81,10 +81,9 @@ WHISPER_PROVIDERS=["openai"]
 PRIMARY_PROVIDER=openai
 
 # Model selection
-# whisper-1: $0.006/min, supports all formats
-# gpt-4o-transcribe: $0.012/min, better quality
-# gpt-4o-mini-transcribe: $0.012/min, faster
-OPENAI_MODEL=whisper-1
+# gpt-transcribe: $0.0045/min, default, requires MP3/WAV (OGA is converted with ffmpeg)
+# whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe: deprecated, shutdown 2027-02-26
+OPENAI_MODEL=gpt-transcribe
 ```
 
 ### Routing Strategy
@@ -95,7 +94,7 @@ WHISPER_ROUTING_STRATEGY=structure
 
 # Structure strategy settings
 STRUCTURE_PROVIDER=openai
-STRUCTURE_MODEL=whisper-1
+STRUCTURE_MODEL=gpt-transcribe
 STRUCTURE_DRAFT_THRESHOLD=20  # Show draft for audio ≥20s
 STRUCTURE_EMOJI_LEVEL=1  # 0=none, 1=few, 2=moderate, 3=many
 ```
@@ -187,7 +186,7 @@ LLM_API_KEY=sk-your-deepseek-key
 WHISPER_PROVIDERS=["openai"]
 WHISPER_ROUTING_STRATEGY=structure
 PRIMARY_PROVIDER=openai
-OPENAI_MODEL=whisper-1
+OPENAI_MODEL=gpt-transcribe
 
 # LLM
 LLM_REFINEMENT_ENABLED=true
@@ -226,16 +225,15 @@ INTERACTIVE_MODE_ENABLED=false
 ## Cost Estimation
 
 **Per 60 seconds of audio:**
-- OpenAI Whisper (whisper-1): $0.006
-- OpenAI gpt-4o models: $0.012
+- OpenAI gpt-transcribe: $0.0045
 - DeepSeek structuring: $0.0002
-- **Total**: ~$0.006-0.012 per minute
+- **Total**: ~$0.0045 per minute
 
 **Monthly costs** (example):
 - 100 minutes/day × 30 days = 3000 minutes/month
-- 3000 × $0.006 = **$18/month** (whisper-1)
+- 3000 × $0.0045 = **$13.5/month** (gpt-transcribe)
 - 3000 × $0.0002 = **$0.60/month** (DeepSeek)
-- **Total**: ~$18-19/month for 100 min/day
+- **Total**: ~$14/month for 100 min/day
 
 See [Costs Guide](../deployment/costs.md) for detailed breakdown.
 
