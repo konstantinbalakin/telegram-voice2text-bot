@@ -111,7 +111,7 @@ uv run alembic history
 ### Core Stack
 
 - **Python 3.11+** - асинхронная архитектура
-- **OpenAI Whisper API** - транскрибация голоса (gpt-4o-transcribe, whisper-1)
+- **OpenAI Transcription API** - транскрибация голоса (gpt-transcribe)
 - **DeepSeek V3** - интеллектуальная обработка текста (структурирование, резюме, оформление)
 - **Telethon** - MTProto Client API для больших файлов (>20 MB)
 - **python-telegram-bot 22.5** - Telegram Bot API
@@ -135,7 +135,7 @@ uv run alembic history
 **Транскрибация:**
 
 - **Provider**: OpenAI Whisper API
-- **Models**: gpt-4o-transcribe, gpt-4o-mini-transcribe, whisper-1
+- **Models**: gpt-transcribe (whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe deprecated — shutdown 2027-02-26)
 - **Стратегия**: `structure` - автоматическое структурирование текста
 - **Поддержка больших файлов**: до 2 GB через Telethon
 
@@ -167,9 +167,9 @@ uv run alembic history
 
 **Стоимость на 60 сек аудио:**
 
-- OpenAI Whisper: ~$0.006 (whisper-1) или ~$0.012 (gpt-4o models)
+- OpenAI gpt-transcribe: ~$0.0045
 - DeepSeek структурирование: ~$0.0002
-- **Итого**: ~$0.006-0.012 на минуту аудио
+- **Итого**: ~$0.005 на минуту аудио
 
 ## 📋 Использование
 

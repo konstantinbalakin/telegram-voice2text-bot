@@ -143,7 +143,6 @@ class TestOpenAIProviderTranscribe:
     async def test_transcribe_10mb_file_no_chunking(self, initialized_provider, tmp_path):
         """Test 10MB file (< 25MB) transcribes directly without chunking."""
         import httpx
-        from src.config import settings
 
         test_file = tmp_path / "medium.mp3"
 
@@ -204,6 +203,99 @@ class TestOpenAIProviderTranscribe:
         assert result.text == "chunked transcription from multiple segments"
         assert result.provider_used == "openai"
         initialized_provider._handle_long_audio.assert_called_once()
+
+
+MODELS = [
+    ("gpt-transcribe", "languages[]"),
+    ("gpt-4o-transcribe", "language"),
+    ("whisper-1", "language"),
+]
+
+
+def _mock_response():
+    """200 response for /audio/transcriptions (`languages` is what gpt-transcribe returns)."""
+    return httpx.Response(
+        status_code=200,
+        json={"text": "Привет, это тест", "languages": [{"code": "ru"}]},
+        request=httpx.Request("POST", "https://api.openai.com/v1/audio/transcriptions"),
+    )
+
+
+class TestOpenAIProviderLanguageHint:
+    """Language hint and format conversion follow the model's API contract."""
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(("model", "field"), MODELS)
+    async def test_transcribe_sends_model_specific_language_field(self, model, field, tmp_path):
+        test_file = tmp_path / "test.mp3"
+        test_file.write_bytes(b"fake audio data")
+        provider = OpenAIProvider(api_key="test-api-key", model=model, timeout=30)
+        await provider.initialize()
+
+        with (
+            patch("src.config.settings.openai_gpt4o_max_duration", 420),
+            patch.object(
+                provider._client, "post", new_callable=AsyncMock, return_value=_mock_response()
+            ) as post,
+        ):
+            await provider.transcribe(
+                test_file, TranscriptionContext(language="ru", duration_seconds=5.0)
+            )
+
+        data = post.call_args.kwargs["data"]
+        assert data["model"] == model
+        assert data[field] == "ru"
+        assert [key for key in ("language", "languages[]") if key in data] == [field]
+        await provider.shutdown()
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(("model", "field"), MODELS)
+    async def test_chunk_request_sends_model_specific_language_field(self, model, field, tmp_path):
+        test_file = tmp_path / "test_chunk.mp3"
+        test_file.write_bytes(b"fake audio data")
+        provider = OpenAIProvider(api_key="test-api-key", model=model, timeout=30)
+        await provider.initialize()
+
+        with patch.object(
+            provider._client, "post", new_callable=AsyncMock, return_value=_mock_response()
+        ) as post:
+            await provider._transcribe_single_file(
+                test_file, TranscriptionContext(language="ru"), provider.model, prompt="контекст"
+            )
+
+        assert post.call_args.kwargs["data"] == {"model": model, field: "ru", "prompt": "контекст"}
+        await provider.shutdown()
+
+    @pytest.mark.asyncio
+    async def test_no_language_hint_sends_no_field(self, tmp_path):
+        test_file = tmp_path / "test.mp3"
+        test_file.write_bytes(b"fake audio data")
+        provider = OpenAIProvider(api_key="test-api-key", model="gpt-transcribe", timeout=30)
+        await provider.initialize()
+
+        with (
+            patch("src.config.settings.openai_gpt4o_max_duration", 420),
+            patch.object(
+                provider._client, "post", new_callable=AsyncMock, return_value=_mock_response()
+            ) as post,
+        ):
+            await provider.transcribe(
+                test_file, TranscriptionContext(language=None, duration_seconds=5.0)
+            )
+
+        assert post.call_args.kwargs["data"] == {"model": "gpt-transcribe"}
+        await provider.shutdown()
+
+    @pytest.mark.parametrize(
+        ("model", "expected"),
+        [("gpt-transcribe", "mp3"), ("gpt-4o-transcribe", "mp3"), ("whisper-1", None)],
+    )
+    def test_preferred_format(self, model, expected):
+        # API answers 400 "Unsupported file format oga" for every model except whisper-1
+        provider = OpenAIProvider(api_key="test-api-key", model=model)
+
+        with patch("src.config.settings.openai_4o_transcribe_preferred_format", "mp3"):
+            assert provider.get_preferred_format() == expected
 
 
 class TestOpenAIProviderShutdown:

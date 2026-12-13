@@ -188,7 +188,7 @@ make down      # Stop container
 **Production Configuration**:
 
 - **Bot**: ✅ Live on Telegram, free during user acquisition
-- **Transcription**: ✅ OpenAI Whisper API (gpt-4o models + whisper-1)
+- **Transcription**: ✅ OpenAI Transcription API (gpt-transcribe; whisper-1 и gpt-4o-transcribe deprecated, shutdown 2027-02-26)
 - **Text Processing**: ✅ DeepSeek V3 (структурирование, резюме, "сделать красиво")
 - **Interactive Features**: ✅ 3 buttons - Структурировать, Сделать красиво, О чем этот текст
 - **Large Files**: ✅ Telethon support up to 2 GB

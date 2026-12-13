@@ -84,8 +84,10 @@ class TestSettingsDefaults:
     def test_default_openai_api_key_none(self):
         assert Settings().openai_api_key is None
 
-    def test_default_openai_model(self):
-        assert Settings().openai_model == "gpt-4o-transcribe"
+    @pytest.mark.parametrize("field", ["openai_model", "structure_model", "hybrid_quality_model"])
+    def test_default_transcription_model(self, field):
+        # gpt-4o-transcribe / whisper-1 shut down 2027-02-26
+        assert getattr(Settings(), field) == "gpt-transcribe"
 
     def test_default_openai_timeout(self):
         assert Settings().openai_timeout == 90

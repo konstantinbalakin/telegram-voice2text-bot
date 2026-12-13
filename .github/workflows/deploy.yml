@@ -310,9 +310,9 @@ jobs:
             WHISPER_DEVICE=cpu
 
             # OpenAI Whisper API Configuration
-            OPENAI_MODEL=gpt-4o-transcribe #whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe
+            OPENAI_MODEL=gpt-transcribe #default: gpt-transcribe. whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe deprecated (shutdown 2027-02-26)
             OPENAI_TIMEOUT=90
-            OPENAI_4O_TRANSCRIBE_PREFERRED_FORMAT=mp3 #mp3, wav (for gpt-4o-* models)
+            OPENAI_4O_TRANSCRIBE_PREFERRED_FORMAT=mp3 #mp3, wav (for gpt-transcribe and gpt-4o-* models)
 
             # OpenAI Long Audio Handling
             OPENAI_GPT4O_MAX_DURATION=420 #default: 420s (7 min)
@@ -332,11 +332,11 @@ jobs:
             HYBRID_DRAFT_PROVIDER=faster-whisper
             HYBRID_DRAFT_MODEL=small #tiny, base, small
             HYBRID_QUALITY_PROVIDER=openai # openai, faster-whisper
-            HYBRID_QUALITY_MODEL=gpt-4o-transcribe # whisper-1, gpt-4o-transcribe, medium
+            HYBRID_QUALITY_MODEL=gpt-transcribe # whisper-1, gpt-4o-transcribe, medium
 
             # Structure Strategy (WHISPER_ROUTING_STRATEGY=structure)
             STRUCTURE_PROVIDER=openai
-            STRUCTURE_MODEL=gpt-4o-transcribe
+            STRUCTURE_MODEL=gpt-transcribe
             STRUCTURE_DRAFT_THRESHOLD=20
             STRUCTURE_EMOJI_LEVEL=1 #0=none, 1=few, 2=moderate, 3=many
 
