@@ -40,7 +40,7 @@ distro==1.9.0
     # via openai
 faster-whisper==1.2.1
     # via telegram-voice2text-bot
-filelock==4.2.4
+filelock==4.3.0
     # via huggingface-hub
 flatbuffers==25.12.19
     # via onnxruntime
