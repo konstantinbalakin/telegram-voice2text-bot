@@ -169,6 +169,10 @@ uv run alembic revision --autogenerate -m "description"  # create new migration
 
 # Docker via Makefile
 make deps      # Export requirements.txt from uv.lock
+               # requirements.txt is GENERATED from uv.lock (source of truth). A dependabot PR that
+               # touches only requirements.txt changes nothing: CI installs from uv.lock, and
+               # build-and-tag.yml regenerates the file before docker build. Close such a PR and
+               # bump the package instead: `uv lock --upgrade-package <pkg>` + `make deps` (#149, #155, #160).
 make build     # Build Docker image
 make up        # Start container
 make logs      # Stream logs
